@@ -1,6 +1,8 @@
 import networkx as nx
 import numpy as np
 from .geometry_utils import  calcLength
+
+
 def getRadii(G: nx.digraph):
     """
     Returns all radii of all vessels in the Arterial tree as a dictionary:
@@ -115,3 +117,18 @@ def build_inlet_map(G, inlets):
                     queue.append(successor)
 
     return node_to_inlet
+def map_nodes_to_inlets(A, inlets=None):
+    """
+    Returns {node: inlet} for every node in the arterial subgraph A.
+    """
+    if inlets is None:
+        inlets = [n for n in A.nodes if A.in_degree(n) == 0]
+
+    inlet_of = {}
+    for inlet in inlets:
+        for n in nx.descendants(A, inlet) | {inlet}:
+            if n in inlet_of:
+                raise ValueError(f"Node {n} is reachable from inlets "
+                                 f"{inlet_of[n]} and {inlet}.")
+            inlet_of[n] = inlet
+    return inlet_of

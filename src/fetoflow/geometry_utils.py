@@ -81,6 +81,7 @@ def create_geometry(
                             out_node = in_node
                 G[u][v]["radius"] = inlet_radius_updated * strahler_ratio_arteries ** (elem_strahler - sub_tree_strahler)'''
     else:
+        print('Assigning radii based on strahler order')
         for u, v in G.edges():
             elem_strahler = G[u][v]["strahler"]
             G[u][v]["radius"] = inlet_radius * strahler_ratio_arteries ** (elem_strahler - max_strahler)
@@ -571,4 +572,10 @@ def assign_wall_thickness(G):
             data['wall_thickness'] = data['radius'] * 0.2
         else:
             data['wall_thickness'] = data['radius'] * 0.8
+    return G
+
+def update_edge_property(G,edgeid,vessel_property,new_value):
+    for u,v,data in G.edges(data=True):
+        if data['edge_id'] == edgeid:
+            data[vessel_property] = new_value
     return G

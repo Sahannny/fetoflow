@@ -4,7 +4,8 @@ from .geometry_utils import (
     create_anastomosis,
     create_venous_mesh,
     calculate_branching_angles,
-    update_geometry_with_pressures_and_flows
+    update_geometry_with_pressures_and_flows,
+    update_edge_property
 )
 from .bc_utils import generate_boundary_conditions
 from .matrix_builder import create_matrices, create_small_matrices
@@ -29,7 +30,8 @@ from .file_parsing_utils import (
     export_exelem,
     export_field,
     export_all,
-    export_region_as_csv
+    export_region_as_csv,
+    extract_terminal_vessel_data
 )
 from .helper_functions import (
     getRadii,
@@ -44,11 +46,11 @@ from .helper_functions import (
 from .pressure_flow_utils import (
     pressures_and_flows,
 )
-from .visualise import (
+from .visualise_utils import (
     visualise_tree,
     visualise_pyvista,
     get_tree_properties
-)
+    )
 from .solve_utils import(
     solve_small_system,
     solve_system,

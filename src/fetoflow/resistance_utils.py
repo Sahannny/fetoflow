@@ -1,4 +1,5 @@
 import numpy as np
+import networkx as nx
 
 
 def calculate_resistance(
@@ -195,3 +196,5 @@ def calculate_capillary_equivalent_resistance(
     else:
         raise ValueError(f"Invalid capillary model type: {capillary_model}.\n Current valid model types: {valid_model_types}")
     return R_c
+
+

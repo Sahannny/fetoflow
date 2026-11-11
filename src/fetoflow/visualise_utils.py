@@ -14,6 +14,8 @@ def visualise_tree(G,show_flow =True, region = "all"):
         # --- Edges as ndarray ---
         # Each edge is (source, target)
         edges_array = np.array(G.edges)
+        edge_id_array = np.array([G.edges[e]['edge_id'] for e in G.edges])
+
         radius_array = np.array([G.edges[e]['radius'] for e in G.edges])
         flow_array = np.array([G[u][v]["flow"] for u, v in G.edges()])
         strahler_array = np.array([G[u][v]["strahler"] for u, v in G.edges()])
@@ -26,6 +28,7 @@ def visualise_tree(G,show_flow =True, region = "all"):
         artery_nodes = set()
         strahler = []
         shear = []
+        edge_ids = []
         for u, v, data in G.edges(data=True):
             if data.get("vessel_type") == "artery" or data.get("vessel_type") == "anastomosis":
                 artery_nodes.add(u)
@@ -35,6 +38,7 @@ def visualise_tree(G,show_flow =True, region = "all"):
                 flow.append(data['flow'])
                 strahler.append(data['strahler'])
                 shear.append(data['shear_stress'])
+                edge_ids.append((data['edge_id']))
         nodes_array = np.array([
             [data["x"], data["y"], data["z"]]
             for node, data in G.nodes(data=True)
@@ -45,7 +49,7 @@ def visualise_tree(G,show_flow =True, region = "all"):
         flow_array = np.array(flow)
         strahler_array = np.array(strahler)
         shear_array = np.array(shear)
-
+        edge_id_array = np.array(edge_ids)
     elif region == "veins" or region == "vein":
         radius = []
         flow = []
@@ -53,6 +57,7 @@ def visualise_tree(G,show_flow =True, region = "all"):
         vein_nodes = set()
         strahler = []
         shear = []
+        edge_ids = []
         for u, v, data in G.edges(data=True):
             if data.get("vessel_type") == "vein":
                 vein_nodes.add(u)
@@ -62,7 +67,7 @@ def visualise_tree(G,show_flow =True, region = "all"):
                 flow.append(data['flow'])
                 strahler.append(data['strahler'])
                 shear.append(data['shear_stress'])
-
+                edge_ids.append((data['edge_id']))
         nodes_array = np.array([
             [data["x"], data["y"], data["z"]]
             for node, data in G.nodes(data=True)
@@ -73,7 +78,7 @@ def visualise_tree(G,show_flow =True, region = "all"):
         flow_array = np.array(flow)
         strahler_array = np.array(strahler)
         shear_array = np.array(shear)
-
+        edge_id_array = np.array(edge_ids)
     joint_radii, _ = compute_joint_radii(nodes_array, edges_array, radius_array)
 
     print('Visualizing now!')
@@ -88,8 +93,11 @@ def visualise_tree(G,show_flow =True, region = "all"):
                                  enabled=True)  # this is sufficient to visualise varied edge radii
         tree.add_scalar_quantity("Edge Shear", shear_array, defined_on='edges',
                                  enabled=True)  # this is sufficient to visualise varied edge radii
+        tree.add_scalar_quantity("Edge ID", edge_id_array, defined_on='edges',
+                                 enabled=True)  # this is sufficient to visualise varied edge radii
         tree.add_scalar_quantity("Edge flow", flow_array, defined_on='edges',
                                  enabled=True)  # this is sufficient to visualise varied edge radii
+
     # Set up planes
     cor_plane_pos = ps.add_scene_slice_plane()
     cor_plane_pos.set_pose([0, 0, 0], [0, 1, 0])
@@ -293,3 +301,4 @@ def get_tree_properties(G):
             }
             print(f"Outlet node, {node}, has pressure {G.nodes[node].get('pressure',None)} and Outlet edge, {attrs.get('edge_id', None)}, has flow {attrs.get('flow', None)}")
     return inlet_conditions, outlet_conditions
+

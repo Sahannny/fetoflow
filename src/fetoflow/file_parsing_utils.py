@@ -1,6 +1,10 @@
 import warnings
 import numpy as np
 import csv
+import pandas as pd
+from collections import deque
+from .helper_functions import map_nodes_to_inlets
+
 def read_nodes(filename):
     if not isinstance(filename,str):
         raise(TypeError("File name should be a string!"))
@@ -555,3 +559,60 @@ def export_region_as_csv(G, ROI,filename, order_interest = None, chorion_elems =
         print("File already exists. Appending data without headers.")
 
     return
+
+
+def _is_type(edge_data: dict, keyword: str) -> bool:
+    return keyword in str(edge_data.get("vessel_type", "")).lower()
+
+
+def extract_terminal_vessel_data(
+    G,
+    flow_attr="flow",
+    pressure_attr="pressure",
+    length_attr="length",
+    edge_id_attr="edge_id",
+):
+    """Extract flow, downstream-node pressure and distance from the inlet for
+    each terminal arterial vessel (an arterial edge whose downstream node
+    feeds a capillary edge).
+
+    Returns a pandas DataFrame with columns:
+        edge_id, flow, node_id, pressure, distance
+    where node_id / pressure refer to the DOWNSTREAM node of the vessel and
+    distance is the path length from the tree's inlet to that node.
+    """
+    def is_type(d, keyword):
+        return keyword in str(d.get("vessel_type", "")).lower()
+
+    # Arterial tree only (excludes capillary, venous and anastomosis edges)
+    artery_edges = [
+        (u, v) for u, v, d in G.edges(data=True)
+        if not (is_type(d, "cap") or is_type(d, "vein") or is_type(d, "anast"))
+    ]
+    if not artery_edges:
+        raise ValueError("No arterial edges found in graph.")
+    A = G.edge_subgraph(artery_edges)
+    inlets_map = map_nodes_to_inlets(A)
+
+    terminal_data = []
+    for u,v,data in A.edges(data = True):
+        if A.out_degree(v) == 0:
+            inlet_for_node = inlets_map[v]
+            terminal_data.append(
+                {
+                    "edge_id": A.edges[u,v]["edge_id"],
+                    "flow": A.edges[u,v]["flow"],
+                    "upstream node ID": u,
+                    "terminal node ID": v,
+                    "pressure": A.nodes[v]["pressure"],
+                    "radius": A.edges[u,v]["radius"],
+                    "inlet": inlet_for_node
+                }
+            )
+    df = pd.DataFrame(terminal_data).sort_values("edge_id").reset_index(drop=True)
+    print(f"Mean radius at terminal vessels is {df["radius"].mean()}")
+    print(f"Mean pressure at terminal vessels is {df["pressure"].mean()} and std deviation is {df['pressure'].std()}")
+    print(f"Mean flow at terminal vessels is {df["flow"].mean()} and std deviation is {df['flow'].std()}")
+    print(f"Coefficent of variation of flow is {(df["flow"].std()*100)/df["flow"].mean()}")
+    return A, df
+
