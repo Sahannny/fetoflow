@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from FetoFlow.solve_utils import solve_small_system, solve_system
+from fetoflow.solve_utils import solve_small_system, solve_system
 
 
 def test_solve_system_basic():

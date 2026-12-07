@@ -1,7 +1,7 @@
 import pytest
 import numpy as np
 
-from FetoFlow.geometry_utils import calcLength, update_strahlers, create_anastomosis, create_geometry
+from fetoflow.geometry_utils import calcLength, update_strahlers, create_anastomosis, create_geometry
 
 
 def test_calc_length_simple():

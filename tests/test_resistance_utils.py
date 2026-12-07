@@ -1,7 +1,7 @@
 import math
 import pytest
 
-from FetoFlow.resistance_utils import (
+from fetoflow.resistance_utils import (
     calculate_viscosity_factor_from_radius,
     calculate_convolute_resistance,
     calculate_capillary_equivalent_resistance,

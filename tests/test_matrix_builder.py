@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from FetoFlow.matrix_builder import create_matrices, create_small_matrices
+from fetoflow.matrix_builder import create_matrices, create_small_matrices
 
 
 def test_create_matrices_two_node(simple_two_node_graph):

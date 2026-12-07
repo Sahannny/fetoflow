@@ -1,7 +1,7 @@
 import pytest
 import networkx as nx
 
-from FetoFlow.pressure_flow_utils import pressures_and_flows
+from fetoflow.pressure_flow_utils import pressures_and_flows
 
 
 def _dummy_nodes():
