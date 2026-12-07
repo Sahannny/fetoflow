@@ -2,6 +2,8 @@ import polyscope as ps
 import numpy as np
 from collections import defaultdict
 import networkx as nx
+import pyvista as pv
+
 def visualise_tree(G,show_flow =True, region = "all"):
     ps.init()
     if region == "all" or region == "full" or region == "full_tree":
