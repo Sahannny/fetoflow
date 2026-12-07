@@ -1,7 +1,6 @@
 import polyscope as ps
 import numpy as np
 from collections import defaultdict
-import pyvista as pv
 import networkx as nx
 def visualise_tree(G,show_flow =True, region = "all"):
     ps.init()

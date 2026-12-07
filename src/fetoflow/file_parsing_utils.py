@@ -610,9 +610,9 @@ def extract_terminal_vessel_data(
                 }
             )
     df = pd.DataFrame(terminal_data).sort_values("edge_id").reset_index(drop=True)
-    print(f"Mean radius at terminal vessels is {df["radius"].mean()}")
-    print(f"Mean pressure at terminal vessels is {df["pressure"].mean()} and std deviation is {df['pressure'].std()}")
-    print(f"Mean flow at terminal vessels is {df["flow"].mean()} and std deviation is {df['flow'].std()}")
-    print(f"Coefficent of variation of flow is {(df["flow"].std()*100)/df["flow"].mean()}")
+    print(f"Mean radius at terminal vessels is {df['radius'].mean()}")
+    print(f"Mean pressure at terminal vessels is {df['pressure'].mean()} and std deviation is {df['pressure'].std()}")
+    print(f"Mean flow at terminal vessels is {df['flow'].mean()} and std deviation is {df['flow'].std()}")
+    print(f"Coefficent of variation of flow is {(df['flow'].std()*100)/df['flow'].mean()}")
     return A, df
 
